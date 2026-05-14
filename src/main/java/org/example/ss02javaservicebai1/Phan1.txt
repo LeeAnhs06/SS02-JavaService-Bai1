@@ -1,0 +1,9 @@
+Phần 1 — Phân tích logic
+Client không parse được dữ liệu vì method của bạn đang trả về String và bạn lại return products.toString().
+
+products là List<Product>. Khi gọi toString(), Java sẽ tạo chuỗi mô tả đối tượng theo kiểu Java, ví dụ dạng:
+[ProductController$Product@6d06d69c, ProductController$Product@7852e922]
+hoặc nếu có override toString() thì cũng chỉ là text tùy ý, không phải JSON chuẩn.
+Vì response là text, Spring sẽ gửi xuống client như text/plain (hoặc ít nhất là “string body”), chứ không phải application/json.
+Các app frontend/mobile kỳ vọng JSON (mảng object có id, name, price) nên khi nhận chuỗi “toString”/hoặc trang HTML lỗi… thì sẽ không thể parse JSON.
+=> Lỗi logic nằm ở chỗ: bạn muốn trả JSON nhưng lại tự biến list thành String bằng toString(), làm mất cấu trúc dữ liệu.
